@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — Smart Task Scheduler</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- FLOATING SPARKLES -->
+  <span class="sparkle" style="left:8%;animation-duration:9s;animation-delay:0s;font-size:1.2rem">⭐</span>
+  <span class="sparkle" style="left:20%;animation-duration:12s;animation-delay:2s">🌸</span>
+  <span class="sparkle" style="left:35%;animation-duration:8s;animation-delay:4s;font-size:1rem">✨</span>
+  <span class="sparkle" style="left:55%;animation-duration:11s;animation-delay:1s">🦋</span>
+  <span class="sparkle" style="left:70%;animation-duration:10s;animation-delay:3s">💫</span>
+  <span class="sparkle" style="left:85%;animation-duration:13s;animation-delay:5s">🌈</span>
+  <span class="sparkle" style="left:92%;animation-duration:7s;animation-delay:2.5s">🎀</span>
+
+  <!-- AUTH SECTION -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-bg">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+      <div class="orb orb3"></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></span>
+        <span class="logo-text">TaskFlow</span>
+      </div>
+      <p class="auth-tagline">Organise. Prioritise. Accomplish.</p>
+
+      <!-- TABS -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form" class="form-panel active">
+        <div class="input-group">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="login-email" placeholder="Email address" />
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="login-password" placeholder="Password" />
+          <span class="toggle-pw" onclick="togglePw('login-password')"><i class="fa-solid fa-eye"></i></span>
+        </div>
+        <button class="btn-primary" onclick="loginUser()">
+          <span>Sign In</span><i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <p class="switch-text">No account? <a onclick="switchTab('register')">Register here</a></p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" class="form-panel">
+        <div class="input-group">
+          <i class="fa-solid fa-user"></i>
+          <input type="text" id="reg-name" placeholder="Full name" />
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="reg-email" placeholder="Email address" />
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="reg-password" placeholder="Create password" />
+          <span class="toggle-pw" onclick="togglePw('reg-password')"><i class="fa-solid fa-eye"></i></span>
+        </div>
+        <button class="btn-primary" onclick="registerUser()">
+          <span>Create Account</span><i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <p class="switch-text">Already registered? <a onclick="switchTab('login')">Login here</a></p>
+      </div>
+
+      <div id="auth-msg" class="auth-msg"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SECTION -->
+  <div id="dashboard" class="dashboard hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></span>
+        <span class="logo-text">TaskFlow</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active"><i class="fa-solid fa-grid-2"></i><span>Dashboard</span></a>
+        <a class="nav-item"><i class="fa-solid fa-list-check"></i><span>My Tasks</span></a>
+        <a class="nav-item"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></a>
+        <a class="nav-item"><i class="fa-solid fa-chart-simple"></i><span>Analytics</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-chip" id="sidebar-user">
+          <div class="user-avatar" id="sidebar-avatar">U</div>
+          <div class="user-info">
+            <span class="user-name" id="sidebar-name">User</span>
+            <span class="user-email" id="sidebar-email">user@email.com</span>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logoutUser()"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div>
+          <h1 class="topbar-title">Good <span id="greeting-time"></span>, <span id="topbar-name"></span> 👋</h1>
+          <p class="topbar-sub">Here's what's on your plate today</p>
+        </div>
+        <div class="topbar-stats">
+          <div class="stat-chip"><i class="fa-solid fa-circle-check"></i><span id="stat-done">0</span> Done</div>
+          <div class="stat-chip pending"><i class="fa-solid fa-hourglass-half"></i><span id="stat-pending">0</span> Pending</div>
+        </div>
+      </header>
+
+      <!-- ADD TASK CARD -->
+      <section class="add-task-card">
+        <div class="card-header">
+          <i class="fa-solid fa-circle-plus"></i>
+          <h2>Add New Task</h2>
+        </div>
+        <div class="task-form">
+          <div class="form-row">
+            <div class="field">
+              <label>Task Name <span>*</span></label>
+              <input type="text" id="task-name" placeholder="e.g. Complete project report" maxlength="80" />
+            </div>
+            <div class="field short">
+              <label>Deadline Date <span>*</span></label>
+              <input type="date" id="task-date" onchange="autoFillDay()" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Description</label>
+              <textarea id="task-desc" placeholder="What needs to be done?" rows="2"></textarea>
+            </div>
+            <div class="field short">
+              <label>Day (Auto)</label>
+              <input type="text" id="task-day" placeholder="Select date →" readonly class="readonly-field" />
+              <label style="margin-top:10px">Time <span>*</span></label>
+              <input type="time" id="task-time" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-add" onclick="addTask()">
+              <i class="fa-solid fa-plus"></i> Add Task
+            </button>
+            <button class="btn-clear" onclick="clearForm()">
+              <i class="fa-solid fa-xmark"></i> Clear
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASK TABLE -->
+      <section class="task-table-card">
+        <div class="card-header">
+          <i class="fa-solid fa-table-list"></i>
+          <h2>Task Board</h2>
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Search tasks..." oninput="filterTasks()" />
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table id="task-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Task Name</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="task-body">
+              <!-- Tasks injected here -->
+            </tbody>
+          </table>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-icon">🎀</div>
+            <p>No tasks yet! Add your first one above 🌸</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
